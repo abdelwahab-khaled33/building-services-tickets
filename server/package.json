@@ -1,0 +1,7 @@
+{
+  "name": "building-services-api",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "dev": "node --watch src/index.js", "start": "node src/index.js", "migrate": "node src/migrate.js", "seed": "node src/seed.js", "create-supervisor": "node src/create-supervisor.js", "check": "node --check src/index.js && node --check src/seed.js && node --check src/create-supervisor.js" },
+  "dependencies": { "bcryptjs": "^2.4.3", "cookie-parser": "^1.4.7", "dotenv": "^16.5.0", "express": "^5.1.0", "express-rate-limit": "^7.5.0", "helmet": "^8.1.0", "jose": "^6.1.0", "multer": "^2.0.2", "pg": "^8.16.3", "zod": "^4.1.12" }
+}

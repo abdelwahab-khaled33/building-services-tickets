@@ -1,0 +1,15 @@
+services:
+  database:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: building
+      POSTGRES_PASSWORD: building
+      POSTGRES_DB: building_services
+    ports:
+      - "5432:5432"
+    volumes:
+      - building-services-data:/var/lib/postgresql/data
+
+volumes:
+  building-services-data:

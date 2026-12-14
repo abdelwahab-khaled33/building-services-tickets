@@ -1,0 +1,13 @@
+{
+  "name": "building-services-tickets",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["client", "server"],
+  "scripts": {
+    "dev": "concurrently -n api,web -c green,blue \"npm run dev -w server\" \"npm run dev -w client\"",
+    "build": "npm run build -w client && npm run check -w server",
+    "db:migrate": "npm run migrate -w server",
+    "db:seed": "npm run seed -w server"
+  },
+  "devDependencies": { "concurrently": "^9.1.2" }
+}
