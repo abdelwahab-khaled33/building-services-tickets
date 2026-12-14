@@ -23,7 +23,7 @@ function useTheme() {
   const [theme, setTheme] = useState(() => localStorage.getItem('building-theme') || 'light');
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#16241f' : '#f3efe5');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#201d1b' : '#f4f0ea');
     localStorage.setItem('building-theme', theme);
   }, [theme]);
   return [theme, () => setTheme((current) => current === 'light' ? 'dark' : 'light')];
@@ -31,7 +31,7 @@ function useTheme() {
 
 function Brand({ compact = false }) {
   return <div className={`brand ${compact ? 'brand-compact' : ''}`}>
-    <img src="/images/maintenance-logo.png" alt="" />
+    <img src="/images/maintenance-logo-clay.png" alt="" />
     {!compact && <span>صيانة <b>المبنى</b><small>خدمات المبنى بين إيديك</small></span>}
   </div>;
 }
@@ -59,7 +59,7 @@ function Login({ theme, toggle, onLogin }) {
 
   return <main className="login-page">
     <section className="login-visual" aria-label="مدخل المبنى">
-      <img src="/images/building-entry.png" alt="مدخل مبنى سكني" />
+      <img src="/images/building-entry-walnut.png" alt="مدخل مبنى سكني" />
       <div className="visual-overlay" />
       <div className="visual-brand"><Brand /></div>
       <div className="visual-copy"><span className="eyebrow">كل حاجة تحت السيطرة</span><h1>بيتك بخير،<br />وإحنا متابعين.</h1><p>من أول بلاغ لحد آخر لمسة في الإصلاح، كل خطوة واضحة.</p></div>
@@ -68,7 +68,7 @@ function Login({ theme, toggle, onLogin }) {
     <section className="login-panel">
       <header className="login-top"><Brand compact /><ThemeButton theme={theme} toggle={toggle} /></header>
       <div className="login-content">
-        <span className="eyebrow eyebrow-green">أهلًا بيك</span><h2>سجّل دخولك</h2><p className="muted">استخدم بيانات حسابك لمتابعة خدمات المبنى.</p>
+        <span className="eyebrow eyebrow-brand">أهلًا بيك</span><h2>سجّل دخولك</h2><p className="muted">استخدم بيانات حسابك لمتابعة خدمات المبنى.</p>
         <form className="login-form" onSubmit={submit}>
           <label>البريد الإلكتروني<input autoComplete="username" type="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
           <label>كلمة المرور<input autoComplete="current-password" type="password" placeholder="••••••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
@@ -159,8 +159,8 @@ function TicketsView({ tickets, role, onOpen, onCreate }) {
   const heading = role === 'supervisor' ? 'طلبات المبنى' : role === 'technician' ? 'أعمالي' : 'طلبات الصيانة';
   const intro = role === 'supervisor' ? 'تابع البلاغات ووزّع المهام على فريق الصيانة.' : role === 'technician' ? 'المهام المسندة إليك ومتابعة حالة كل طلب.' : 'قدّم بلاغًا وتابع كل خطوة لحد ما المشكلة تتحل.';
   return <>
-    <section className="page-heading"><div><span className="eyebrow eyebrow-green">نظرة عامة</span><h1>{heading}</h1><p>{intro}</p></div>{role === 'resident' && <button className="button button-primary" onClick={onCreate}><Plus size={18} />طلب صيانة جديد</button>}</section>
-    <section className="stats-row" aria-label="ملخص الطلبات"><Stat icon={ClipboardList} label="إجمالي الطلبات" value={counts.total} detail="في سجلك" tone="sage" /><Stat icon={Clock3} label="طلبات مفتوحة" value={counts.open} detail="تحتاج متابعة" tone="sand" /><Stat icon={CheckCheck} label="طلبات مكتملة" value={counts.closed} detail="تم إصلاحها" tone="green" /></section>
+    <section className="page-heading"><div><span className="eyebrow eyebrow-brand">نظرة عامة</span><h1>{heading}</h1><p>{intro}</p></div>{role === 'resident' && <button className="button button-primary" onClick={onCreate}><Plus size={18} />طلب صيانة جديد</button>}</section>
+    <section className="stats-row" aria-label="ملخص الطلبات"><Stat icon={ClipboardList} label="إجمالي الطلبات" value={counts.total} detail="في سجلك" tone="brand" /><Stat icon={Clock3} label="طلبات مفتوحة" value={counts.open} detail="تحتاج متابعة" tone="open" /><Stat icon={CheckCheck} label="طلبات مكتملة" value={counts.closed} detail="تم إصلاحها" tone="closed" /></section>
     <section className="section-heading"><div><h2>كل الطلبات</h2><p>تابع الحالة والتحديثات الأخيرة</p></div><div className="list-tools"><label className="search-box"><Search size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ابحث عن طلب…" aria-label="ابحث عن طلب" /></label><select aria-label="تصفية حسب الحالة" value={filter} onChange={(e) => setFilter(e.target.value)}><option value="all">كل الحالات</option><option value="new">جديد</option><option value="assigned">تم الإسناد</option><option value="in_progress">قيد التنفيذ</option><option value="closed">مغلق</option></select></div></section>
     {visible.length ? <div className="ticket-table-wrap"><table className="ticket-table"><thead><tr><th>الطلب</th><th>الموقع</th>{role !== 'resident' && <th>الساكن</th>}<th>الأولوية</th><th>الحالة</th><th>آخر تحديث</th><th><span className="sr-only">تفاصيل</span></th></tr></thead><tbody>{visible.map((ticket) => <tr key={ticket.id} onClick={() => onOpen(ticket.id)} tabIndex="0" onKeyDown={(e) => e.key === 'Enter' && onOpen(ticket.id)}><td><span className="ticket-cell"><span className={`ticket-icon ${ticket.category === 'سباكة' ? 'ticket-icon-water' : ''}`}><Wrench size={17} /></span><span><b>{ticket.title}</b><small>#{ticket.ticketNumber} · {ticket.category}</small></span></span></td><td>{ticket.location}</td>{role !== 'resident' && <td>{ticket.residentName}<small className="table-subline">{ticket.apartment}</small></td>}<td><span className={`priority-tag priority-${ticket.priority}`}>{ticket.priority === 'urgent' && <span className="priority-dot" />}{priorityLabels[ticket.priority]}</span></td><td><StatusBadge status={ticket.status} /></td><td>{formatDate(ticket.updatedAt)}</td><td><button className="row-action" aria-label={`تفاصيل الطلب ${ticket.ticketNumber}`}><ArrowDownLeft size={16} /></button></td></tr>)}</tbody></table></div> : <EmptyState role={role} onCreate={onCreate} />}
     <div className="table-footnote"><span>عرض {visible.length} من {tickets.length} طلب</span><span>آخر تحديث تلقائي عند فتح الصفحة</span></div>
@@ -225,7 +225,7 @@ function AccountsView({ accounts, onChanged, onError }) {
     catch (e) { onError(e.message); }
   };
   return <>
-    <section className="page-heading"><div><span className="eyebrow eyebrow-green">فريق المبنى</span><h1>إدارة الحسابات</h1><p>أضف السكان والفنيين وتابع حسابات الوصول.</p></div><button className="button button-primary" onClick={() => setShowCreate(true)}><Plus size={18} />إضافة حساب</button></section>
+    <section className="page-heading"><div><span className="eyebrow eyebrow-brand">فريق المبنى</span><h1>إدارة الحسابات</h1><p>أضف السكان والفنيين وتابع حسابات الوصول.</p></div><button className="button button-primary" onClick={() => setShowCreate(true)}><Plus size={18} />إضافة حساب</button></section>
     <div className="account-note"><KeyRound size={17} /><span>الحساب الجديد يحصل على كلمة مرور مؤقتة. سلّمها لصاحب الحساب مباشرةً، وسيغيّرها عند أول دخول.</span></div>
     {accounts.length ? (
       <div className="accounts-grid">
