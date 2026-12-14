@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './env.js';
 import { randomBytes } from 'node:crypto';
 import { createReadStream, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
@@ -63,7 +63,13 @@ const imageUpload = multer({
     : callback(new Error('استخدم صورة بصيغة JPG أو PNG أو WebP.')),
 });
 
-const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false });
+const loginLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: (_request, response) => response.status(429).json({ error: 'محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.' }),
+});
 const loginSchema = z.object({ email: z.string().email().max(254), password: z.string().min(1).max(100) });
 const accountSchema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -335,10 +341,12 @@ app.get('/api/tickets/:ticketId', authenticate, async (request, response, next) 
     const ticket = await getVisibleTicket(request.params.ticketId, request.account);
     const { rows: events } = await pool.query(
       `SELECT e.event_type,
-              (e.details - 'from' - 'to') || jsonb_build_object(
-                'previousTechnician', previous_tech.name,
-                'newTechnician', next_tech.name
-              ) AS details,
+              CASE WHEN e.event_type = 'assigned' THEN
+                (e.details - 'from' - 'to') || jsonb_build_object(
+                  'previousTechnician', previous_tech.name,
+                  'newTechnician', next_tech.name
+                )
+              ELSE e.details END AS details,
               e.created_at, a.name AS actor_name
          FROM ticket_events e JOIN accounts a ON a.id = e.actor_id
          LEFT JOIN accounts previous_tech ON previous_tech.id = CASE WHEN e.event_type = 'assigned' AND e.details->>'from' IS NOT NULL THEN (e.details->>'from')::UUID END
