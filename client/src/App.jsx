@@ -112,7 +112,7 @@ function App() {
   const logout = async () => { await api('/api/auth/logout', { method: 'POST' }); setAccount(null); setTickets([]); setAccounts([]); setSelectedTicket(null); };
   const action = async (callback, success) => {
     setError('');
-    try { await callback(); await refresh(); if (selectedTicket?.id) await openTicket(selectedTicket.id); if (success) setNotice(success); }
+    try { await callback(); await refresh(); if (selectedTicket?.ticket?.id) await openTicket(selectedTicket.ticket.id); if (success) setNotice(success); }
     catch (e) { setError(e.message); }
   };
   const openTicket = async (id) => { try { const result = await api(`/api/tickets/${id}`); setSelectedTicket(result); } catch (e) { setError(e.message); setSelectedTicket(null); } };
@@ -184,6 +184,7 @@ function TicketDetail({ data, account, onBack, onAction, onError }) {
   const [assignment, setAssignment] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => { api(`/api/tickets/${data.ticket.id}`).then(setDetails).catch((e) => onError(e.message)); }, [data.ticket.id]);
+  useEffect(() => { setDetails(data); }, [data]);
   useEffect(() => { if (account.role === 'supervisor' && data.ticket.status !== 'closed') api('/api/accounts/technicians').then(({ technicians: list }) => { setTechnicians(list); setAssignment(data.ticket.assignedTo || ''); }).catch((e) => onError(e.message)); }, [account.role, data.ticket.id, data.ticket.status]);
   const ticket = details.ticket;
   const commit = async (callback, message) => { setBusy(true); await onAction(callback, message); setBusy(false); };

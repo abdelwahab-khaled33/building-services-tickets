@@ -108,7 +108,9 @@ async function authenticate(request, _response, next) {
     request.account = account;
     next();
   } catch (error) {
-    next(error.code === 'ERR_JWT_EXPIRED' || error.code === 'ERR_JWS_INVALID' ? httpError(401, 'انتهت الجلسة. سجّل الدخول مرة أخرى.') : error);
+    next(error.code?.startsWith('ERR_JWT') || error.code?.startsWith('ERR_JWS')
+      ? httpError(401, 'انتهت الجلسة. سجّل الدخول مرة أخرى.')
+      : error);
   }
 }
 
@@ -335,7 +337,7 @@ app.get('/api/tickets/:ticketId', authenticate, async (request, response, next) 
         WHERE e.ticket_id = $1 ORDER BY e.created_at ASC, e.id ASC`,
       [ticket.id],
     );
-    response.json({ ticket: presentTicket(ticket), events });
+    response.json({ ticket: presentTicket(ticket, request.account.role === 'supervisor'), events });
   } catch (error) { next(error); }
 });
 
